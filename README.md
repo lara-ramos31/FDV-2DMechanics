@@ -1,0 +1,133 @@
+# FDV-2DMechanics
+
+*Fundamentos del Desarrollo de Videojuegos*' assignment: 2D platforming mechanics.
+
+![The assignment's demo scene](Media/demo.gif)
+
+> Reuse the Unity 2D project you've been working on. You'll be practicing mechanics that make use of the physics engine.
+
+## Table of contents
+1. [Jumping Mechanic](#jumping-mechanic)
+    - [Step 1](#step-1)
+    - [Step 2](#step-2)
+    - [Step 3](#step-3)
+2. [Platforming-related Mechanics](#platforming-related-mechanics)
+    - [Jumping to a platform](#jumping-to-a-platform)
+    - [Managing collisions with elements in a certain layer](#managing-collisions-with-elements-in-a-certain-layer)
+    - [Invisible platforms becoming visible](#invisible-platforms-becoming-visible)
+    - [Platform that falls or gets broken](#platform-that-falls-or-gets-broken)
+3. [Collection Mechanic](#collection-mechanic)
+4. [Shooting Mechanic](#shooting-mechanic)
+    - [Sprite and visibility](#sprite-and-visibility)
+    - [Hierarchy](#hierarchy)
+    - [Automatic hiding](#automatic-hiding)
+    - [Prefab and instantiation](#prefab-and-instantiation)
+    - [Event-based shooting](#event-based-shooting)
+
+## Jumping Mechanic
+
+> This mechanic is achieved using physical objects by simply applying a force at the positive Y axis that pushes it up whenever a certain key is pressed. It is necessary to only allow the player when they are on the ground, since otherwise they will just fly off.
+
+### Step 1
+
+> Get the object's `Rigidbody2D` and apply a vertical force when the key you set in the Input Manager is pressed:
+> ```c#
+> if (Input.GetButtonDown("Jump")) {
+> // Apply an upwards vertical force to perform the jump 
+>   rb2D.AddForce(transform.up * thrust);
+> }
+> ```
+
+### Step 2
+
+> In this section you must add code to manage jumping only when the player is on the ground. You'll have to add a tag to the ground so that we can identify it and activate/deactivate the jumping using a flag.
+> ```c#
+> if (Input.GetButton("Jump") && !isJumping) {
+>   // Jump
+>   // ...
+>   // Deactivate the flag
+>   isJumping = true;
+> }
+> // ...
+> private void OnCollisionEnter2D(Collision2D other) {
+>   // If the player collides with an object with the "ground" tag
+>   {
+>      // Activate the flag to allow jumping again
+>      isJumping = false;
+>      // Nullify the remaining velocity it had
+>      rb2d.velocity = new Vector2(rb2d.velocity.x, 0);
+>   }
+> }
+> ```
+
+### Step 3
+
+> **Optional**: verify if the player is on the ground using a Raycast. For this, cast a ray from the feet of the player to the ground, and if there is a hit with an object of the "ground" layer we'll consider that the player is on the ground.
+
+## Platforming-related Mechanics
+
+> Implement each of the mechanics in this section on the scene you've been working on until now.
+
+### Jumping to a platform
+
+> This mechanic is achieved with physics objects since we have to implement a jump. However, this time it is necessary to detect the collision with the platform and make the player's reference system a child of the platform's. This way we'll manage to make the player move on/with it. Using the same logic, when the player is no longer on the platform we'll have to unlink them from it. We will manage this whenever a certain event is triggered. Develop versions for both static and moving platforms.
+> ```c#
+> void OnCollisionExit2D(Collision2D collision)
+> ```
+
+### Managing collisions with elements in a certain layer
+
+> We can use layers so that the collision effect is only taken into account whenever it belongs to a certain layer, or else they are discarded.
+> ```c#
+> void OnCollisionExit2D(Collision2D collision) {
+>    if (collision.gameObject.layer != LayerMask.NameToLayer("NoCollis")) {
+>       // Logic for the elements whenever they collide
+>    }
+> }
+> ```
+
+### Invisible platforms becoming visible
+
+> We can manage this in a similar way to the previous case, only this time we want to manage the cases in which we belong to the invisible platforms layer. Once we detect the case, we'll execute the logic we want to perform, and even make the plarform visible if we consider it.
+> ```c#
+> void OnCollisionExit2D(Collision2D collision) {
+>     if (collision.gameObject.layer == LayerMask.NameToLayer("PlatInv")) {
+>         // Logic for the invisible platform collision
+>     }
+> }
+> ```
+
+### Platform that falls or gets broken
+
+> The player is physical, and the platform starts kinematic. When the player jumps to the platform we establish a dynamic rigidbody to the platform, which will make it fall. We will activate a wait corutine: `yield return new WaitForSeconds(0.5f);`.
+
+## Collection Mechanic
+
+> The object collection will be performed implementing the collection logic in some of the collision events of the object. Sometimes it will update the UI, other times it will destroy the object, in others it will upgrade the player. In this task you must implement a mechanic in which the player collects objects that may reward them. In particular, it will increase their score, and after reaching a certain score the player's jump power will increase. The score must be shown continuously onscreen. The collected object will no longer be used.
+
+## Shooting Mechanic
+
+> Develop the shooting action incrementally as it is indicated:
+
+### Sprite and visibility
+
+> Create a GameObject with a sprite for the projectile. Upon starting the game it must be deactivated (`SetActive(false)`). Add a UI button that activates it with `SetActive(true)`. Create a `Flight` animation for the projectile that is played when it is activated (the `Animator`'s default state). The player will have its own animations, at least with the `Idle -> Shoot` transition via a `Trigger`.
+
+### Hierarchy
+
+> Set the projectile as the player's child and check that it moves with them. Make the projectile advance upon activating. Compare:
+> - a. Disable the player's `SpriteRenderer` (`SpriteRenderer.enabled = false`).
+> - b. Disable the player's `GameObject` with `SetActive(false)`.
+> What happens with the projectile in each case? What if the player moves as the projectile flies?
+
+### Automatic hiding
+
+> Make the projectile disable itself after some time (using a corutine) or upon finishing the animation (using an `Animation Event`). Synchronize the projectile shooting with the player's "`Shoot`" `Trigger`.
+
+### Prefab and instantiation
+
+> Convert the projectile into a prefab and remove it from the scene. From the player, instantiate it in a shooting point upon pressing the button, *without* making it the player's child. Destroy it automatically with `Destroy(gameObject, time)` upon colliding.
+
+### Event-based shooting
+
+> Substitute the UI button for whenever a "Shoot" key or button is pressed. Besides, when the player collides with a certain object, an event must be triggered. A player's `Launcher` component will be subscribed to that event and, upon receiving it, will instantiate the projectile.

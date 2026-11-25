@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(
@@ -31,7 +32,7 @@ public class PhysicsMovement : MonoBehaviour
     void Update()
     {
         float horizontalInput = Input.GetAxisRaw("Horizontal");
-        float verticalInput = Input.GetAxisRaw("Vertical");
+        float verticalInput = Input.GetButton("Jump") ? 1 : 0;
         movement.Set(horizontalInput, verticalInput);
         float distanceThisFrame = Vector2.Distance(restingPosition, transform.position);
         if (distanceThisFrame >= minWalkingDistance) {
@@ -45,7 +46,7 @@ public class PhysicsMovement : MonoBehaviour
     void FixedUpdate()
     {
         Vector2 forceVec = new(hForce * movement.x, vForce * movement.y);
-        rb.AddForce(Time.fixedDeltaTime * forceVec, ForceMode2D.Impulse);
+        rb.AddForce(forceVec);
         if (movement.x > 0) { // facing right
             spriteRenderer.flipX = false;
         } else if (movement.x < 0) { // facing left

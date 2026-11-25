@@ -38,6 +38,43 @@
 > }
 > ```
 
+For this first step I only had to slightly modify my [`PhysicsMovement`](Assets/Resources/Scripts/Player/PlayerMovement/PhysicsMovement.cs) script to use the `Input.GetButtonDown("Jump")` check instead of the vertical axis check:
+
+```c#
+void Update()
+{
+    float horizontalInput = Input.GetAxisRaw("Horizontal");
+    float verticalInput = Input.GetButton("Jump") ? 1 : 0;
+    movement.Set(horizontalInput, verticalInput);
+    float distanceThisFrame = Vector2.Distance(restingPosition, transform.position);
+    if (distanceThisFrame >= minWalkingDistance) {
+        animator.SetBool("isWalking", true);
+    } else {
+        animator.SetBool("isWalking", false);
+    }
+    restingPosition = transform.position;
+}
+```
+
+Then, `FixedUpdate()` takes care of applying the corresponding force:
+
+```c#
+void FixedUpdate()
+{
+    Vector2 forceVec = new(hForce * movement.x, vForce * movement.y);
+    rb.AddForce(forceVec);
+    if (movement.x > 0) { // facing right
+        spriteRenderer.flipX = false;
+    } else if (movement.x < 0) { // facing left
+        spriteRenderer.flipX = true;
+    }
+}
+```
+
+The behaviour is exactly the same as before:
+
+![The scene with the first jumping mechanic step](Media/jumping_step1.gif)
+
 ### Step 2
 
 > In this section you must add code to manage jumping only when the player is on the ground. You'll have to add a tag to the ground so that we can identify it and activate/deactivate the jumping using a flag.

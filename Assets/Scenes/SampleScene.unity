@@ -39144,7 +39144,7 @@ Transform:
   m_GameObject: {fileID: 383032586}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -14.733397, y: -3.9111586, z: -10}
+  m_LocalPosition: {x: -15.350397, y: -4.111159, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -39576,7 +39576,7 @@ Transform:
   m_GameObject: {fileID: 505841538}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -14.733397, y: -3.9111586, z: -10}
+  m_LocalPosition: {x: -15.350397, y: -4.111159, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -39789,7 +39789,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -17.422586, y: -4.8314586, z: -10}
+  m_LocalPosition: {x: -18.039587, y: -5.031459, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -45577,7 +45577,7 @@ Transform:
   m_GameObject: {fileID: 1862314530}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -14.733397, y: -3.9111595, z: -10}
+  m_LocalPosition: {x: -15.350397, y: -4.11116, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -46514,11 +46514,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3275573688478014259, guid: 714e2e4a86c2fb9b6b6dfd970fe46737, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -16.88
+      value: -17.497
       objectReference: {fileID: 0}
     - target: {fileID: 3275573688478014259, guid: 714e2e4a86c2fb9b6b6dfd970fe46737, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -5.12
+      value: -5.32
       objectReference: {fileID: 0}
     - target: {fileID: 3275573688478014259, guid: 714e2e4a86c2fb9b6b6dfd970fe46737, type: 3}
       propertyPath: m_LocalPosition.z
@@ -46553,12 +46553,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3423054495153192522, guid: 714e2e4a86c2fb9b6b6dfd970fe46737, type: 3}
+      propertyPath: hForce
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 3423054495153192522, guid: 714e2e4a86c2fb9b6b6dfd970fe46737, type: 3}
       propertyPath: vForce
-      value: 500
+      value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 3423054495153192522, guid: 714e2e4a86c2fb9b6b6dfd970fe46737, type: 3}
+      propertyPath: groundRaycastOffset
+      value: 0.68
       objectReference: {fileID: 0}
     - target: {fileID: 3423054495153192522, guid: 714e2e4a86c2fb9b6b6dfd970fe46737, type: 3}
       propertyPath: jumpableMask.m_Bits
-      value: 320
+      value: 832
       objectReference: {fileID: 0}
     - target: {fileID: 5293103776896491452, guid: 714e2e4a86c2fb9b6b6dfd970fe46737, type: 3}
       propertyPath: m_Name

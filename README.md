@@ -145,6 +145,39 @@ The jump is now an actual jump:
 
 > **Optional**: verify if the player is on the ground using a Raycast. For this, cast a ray from the feet of the player to the ground, and if there is a hit with an object of the "ground" layer we'll consider that the player is on the ground.
 
+The previous method had a problem: colliding laterally with tiles marked as "ground" could trigger the collision logic. Using a raycast fixes it:
+
+```c#
+void FixedUpdate()
+{
+    float verticalInput = 0f;
+    if (Input.GetButton("Jump") && !isJumping) {
+        verticalInput = 1f;
+        isJumping = true;
+    }
+    Vector2 forceVec = new(hForce * movement.x, vForce * verticalInput);
+    rb.AddForce(forceVec);
+    var hit = Physics2D.BoxCast(
+        transform.position, 
+        new Vector2(groundBoxcastWidth, 0.1f),
+        0, -transform.up, 
+        groundRaycastOffset, jumpableMask);
+    if (hit) {
+        isJumping = false;
+        rb.linearVelocityY = 0;
+    }
+    if (movement.x > 0) { // facing right
+        spriteRenderer.flipX = false;
+    } else if (movement.x < 0) { // facing left
+        spriteRenderer.flipX = true;
+    }
+}
+```
+
+Note that I opted to use a BoxCast because a normal RayCast can't allow the player to jump when it is on the edge of the ground.
+
+![The scene with the jump using boxcasts](Media/jump_step3.gif)
+
 ## Platforming-related Mechanics
 
 > Implement each of the mechanics in this section on the scene you've been working on until now.

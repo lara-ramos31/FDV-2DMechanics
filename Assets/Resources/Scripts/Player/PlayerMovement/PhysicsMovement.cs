@@ -1,5 +1,6 @@
 using System;
 using Mono.Cecil.Cil;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -25,6 +26,7 @@ public class PhysicsMovement : MonoBehaviour
     private BoxCollider2D collider;
     private Vector2 restingPosition;
     [SerializeField] LayerMask jumpableMask;
+    [SerializeField] LayerMask attachableMask;
     [SerializeField] float groundRaycastOffset = 0.666f;
     private float groundBoxcastWidth;
 
@@ -67,7 +69,6 @@ public class PhysicsMovement : MonoBehaviour
             groundRaycastOffset, jumpableMask);
         if (hit) {
             isJumping = false;
-            rb.linearVelocityY = 0;
         }
         if (movement.x > 0) { // facing right
             spriteRenderer.flipX = false;
@@ -86,10 +87,19 @@ public class PhysicsMovement : MonoBehaviour
         }
     }
 
-    // private void OnCollisionEnter2D(Collision2D other)
-    // {
-    //     if (((1 << other.gameObject.layer) & jumpableMask.value) != 0) {
-    //         isJumping = false;
-    //     }
-    // }
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (!collision.gameObject.activeInHierarchy) { return; }
+        if (((1 << collision.gameObject.layer) & attachableMask.value) != 0) {
+            transform.SetParent(collision.transform, true);
+        }
+    }
+
+    private void OnCollisionExit2D(Collision2D collision)
+    {
+        if (!collision.gameObject.activeInHierarchy) { return; }
+        if (((1 << collision.gameObject.layer) & attachableMask.value) != 0) {
+            transform.SetParent(null, true);
+        }
+    }
 }

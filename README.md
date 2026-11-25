@@ -189,6 +189,29 @@ Note that I opted to use a BoxCast because a normal RayCast can't allow the play
 > void OnCollisionExit2D(Collision2D collision)
 > ```
 
+For this task I created a moving platform that uses [my previous assignment's `BackAndForthObject` script](https://github.com/lara-ramos31/FDV-2DCamera/blob/main/Assets/Resources/Scripts/BackAndForthObject.cs). It belongs to the "Obstacles" layer. The collision logic uses a new `attachableMask` in [`PhysicsMovement`](Assets/Resources/Scripts/Player/PlayerMovement/PhysicsMovement.cs):
+
+```c#
+private void OnCollisionEnter2D(Collision2D collision)
+{
+    if (!collision.gameObject.activeInHierarchy) { return; }
+    if (((1 << collision.gameObject.layer) & attachableMask.value) != 0) {
+        transform.SetParent(collision.transform, true);
+    }
+}
+
+private void OnCollisionExit2D(Collision2D collision)
+{
+    if (!collision.gameObject.activeInHierarchy) { return; }
+    if (((1 << collision.gameObject.layer) & attachableMask.value) != 0) {
+        transform.SetParent(null, true);
+    }
+}
+```
+
+The parenting logic applies neatly to both static and moving platforms.
+
+
 ### Managing collisions with elements in a certain layer
 
 > We can use layers so that the collision effect is only taken into account whenever it belongs to a certain layer, or else they are discarded.

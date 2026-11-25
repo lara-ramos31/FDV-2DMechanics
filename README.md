@@ -97,6 +97,50 @@ The behaviour is exactly the same as before:
 > }
 > ```
 
+This next step is also quite simple, but instead of using tags I opted to use a `LayerMask` since I have two layers the player may walk on (`Obstacles` and `HarmfulEnv`):
+
+```c#
+//...
+public bool isJumping = false;
+[SerializeField] LayerMask jumpableMask;
+//...
+
+void Update()
+{
+    float horizontalInput = Input.GetAxisRaw("Horizontal");
+    float verticalInput = 0f;
+    if (Input.GetButton("Jump") && !isJumping) {
+        verticalInput = 1f;
+        isJumping = true;
+    }
+    movement.Set(horizontalInput, verticalInput);
+    float distanceThisFrame = Vector2.Distance(restingPosition, transform.position);
+    if (distanceThisFrame >= minWalkingDistance) {
+        animator.SetBool("isWalking", true);
+    } else {
+        animator.SetBool("isWalking", false);
+    }
+    restingPosition = transform.position;
+}
+
+private void OnCollisionEnter2D(Collision2D other)
+{
+    if (((1 << other.gameObject.layer) & jumpableMask.value) != 0) {
+        isJumping = false;
+        rb.linearVelocityY = 0;
+        Debug.Log("IMOLD");
+    }
+}
+```
+
+The layers that trigger this behaviour are set in the inspector:
+
+![A screenshot of the inspector showing the jumpableMasks](Media/jump_step2_mask.png)
+
+The jump is now an actual jump:
+
+![The scene with the new jumping logic](Media/jump_step2.gif)
+
 ### Step 3
 
 > **Optional**: verify if the player is on the ground using a Raycast. For this, cast a ray from the feet of the player to the ground, and if there is a hit with an object of the "ground" layer we'll consider that the player is on the ground.

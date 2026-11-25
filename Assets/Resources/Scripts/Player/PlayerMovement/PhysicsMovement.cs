@@ -15,11 +15,13 @@ public class PhysicsMovement : MonoBehaviour
     public float vForce = 15.0f;
     public float minWalkingDistance = 0.001f;
     public float jumpSeconds = 1.3f;
+    public bool isJumping = false;
     private Vector2 movement;
     private SpriteRenderer spriteRenderer;
     private Animator animator;
     private Rigidbody2D rb;
     private Vector2 restingPosition;
+    [SerializeField] LayerMask jumpableMask;
 
     void Start()
     {
@@ -32,7 +34,11 @@ public class PhysicsMovement : MonoBehaviour
     void Update()
     {
         float horizontalInput = Input.GetAxisRaw("Horizontal");
-        float verticalInput = Input.GetButton("Jump") ? 1 : 0;
+        float verticalInput = 0f;
+        if (Input.GetButton("Jump") && !isJumping) {
+            verticalInput = 1f;
+            isJumping = true;
+        }
         movement.Set(horizontalInput, verticalInput);
         float distanceThisFrame = Vector2.Distance(restingPosition, transform.position);
         if (distanceThisFrame >= minWalkingDistance) {
@@ -61,6 +67,14 @@ public class PhysicsMovement : MonoBehaviour
             hForce = stealthHForce;
         } else {
             hForce = baseHForce;
+        }
+    }
+
+    private void OnCollisionEnter2D(Collision2D other)
+    {
+        if (((1 << other.gameObject.layer) & jumpableMask.value) != 0) {
+            isJumping = false;
+            rb.linearVelocityY = 0;
         }
     }
 }

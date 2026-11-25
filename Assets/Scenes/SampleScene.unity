@@ -46552,6 +46552,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3423054495153192522, guid: 714e2e4a86c2fb9b6b6dfd970fe46737, type: 3}
+      propertyPath: vForce
+      value: 500
+      objectReference: {fileID: 0}
+    - target: {fileID: 3423054495153192522, guid: 714e2e4a86c2fb9b6b6dfd970fe46737, type: 3}
+      propertyPath: jumpableMask.m_Bits
+      value: 320
+      objectReference: {fileID: 0}
     - target: {fileID: 5293103776896491452, guid: 714e2e4a86c2fb9b6b6dfd970fe46737, type: 3}
       propertyPath: m_Name
       value: Player

@@ -277,6 +277,45 @@ public class InvisiblePlatform : MonoBehaviour
 
 > The player is physical, and the platform starts kinematic. When the player jumps to the platform we set a dynamic rigidbody to the platform, which will make it fall. We will activate a wait corutine: `yield return new WaitForSeconds(0.5f);`.
 
+Again, I opted to make a specific [`FallingPlatform`](Assets/Resources/Scripts/FallingPlatform.cs) script:
+
+```c#
+using System.Collections;
+using UnityEngine;
+
+[RequireComponent (typeof (Rigidbody2D))]
+public class FallingPlatform : MonoBehaviour
+{
+    private Rigidbody2D rb;
+    private int playerLayer = 0;
+    private WaitForSeconds waitForSeconds = new WaitForSeconds(0.5f);
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Kinematic;
+        playerLayer = LayerMask.NameToLayer("Default");
+    }
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.layer == playerLayer)
+        {
+            Debug.Log("eyeye");
+            StartCoroutine(TurnDynamic());
+        }
+    }
+
+    IEnumerator TurnDynamic()
+    {
+        yield return waitForSeconds;
+        rb.bodyType = RigidbodyType2D.Dynamic;
+    }
+}
+```
+
+![The scene with the falling platform](Media/falling_platform.gif)
+
 ## Collection Mechanic
 
 > The object collection will be performed implementing the collection logic in some of the collision events of the object. Sometimes it will update the UI, other times it will destroy the object, in others it will upgrade the player. In this task you must implement a mechanic in which the player collects objects that may reward them. In particular, it will increase their score, and after reaching a certain score the player's jump power will increase. The score must be shown continuously onscreen. The collected object will no longer be used.

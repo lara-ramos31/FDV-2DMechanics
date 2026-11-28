@@ -211,6 +211,7 @@ private void OnCollisionExit2D(Collision2D collision)
 
 The parenting logic applies neatly to both static and moving platforms.
 
+![The scene with the moving platform](Media/moving_platform.gif)
 
 ### Managing collisions with elements in a certain layer
 
@@ -223,6 +224,8 @@ The parenting logic applies neatly to both static and moving platforms.
 > }
 > ```
 
+See the [previous step](#jumping-to-a-platform). I use layer masks as much as possible.
+
 ### Invisible platforms becoming visible
 
 > We can manage this in a similar way to the previous case, only this time we want to manage the cases in which we belong to the invisible platforms layer. Once we detect the case, we'll execute the logic we want to perform, and even make the plarform visible if we consider it.
@@ -234,9 +237,45 @@ The parenting logic applies neatly to both static and moving platforms.
 > }
 > ```
 
+Instead of cluttering the player's OnCollision events, I opted to create a new [`InvisiblePlatform`](Assets/Resources/Scripts/InvisiblePlatform.cs) script:
+
+```c#
+using UnityEngine;
+
+[RequireComponent (typeof(Renderer))]
+public class InvisiblePlatform : MonoBehaviour
+{
+    private Renderer renderer;
+    private int playerLayer = 0;
+    
+    void Start()
+    {
+        renderer = GetComponent<Renderer>();    
+        renderer.enabled = false;
+        playerLayer = LayerMask.NameToLayer("Default");
+    }
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.layer == playerLayer) {
+            renderer.enabled = true;
+        }
+    }
+
+    void OnCollisionExit2D(Collision2D collision)
+    {
+        if (collision.gameObject.layer == playerLayer) {
+            renderer.enabled = false;
+        }
+    }
+}
+```
+
+![The scene with the invisible platform](Media/invisible_platform.gif)
+
 ### Platform that falls or gets broken
 
-> The player is physical, and the platform starts kinematic. When the player jumps to the platform we establish a dynamic rigidbody to the platform, which will make it fall. We will activate a wait corutine: `yield return new WaitForSeconds(0.5f);`.
+> The player is physical, and the platform starts kinematic. When the player jumps to the platform we set a dynamic rigidbody to the platform, which will make it fall. We will activate a wait corutine: `yield return new WaitForSeconds(0.5f);`.
 
 ## Collection Mechanic
 
@@ -256,6 +295,7 @@ The parenting logic applies neatly to both static and moving platforms.
 > - a. Disable the player's `SpriteRenderer` (`SpriteRenderer.enabled = false`).
 > - b. Disable the player's `GameObject` with `SetActive(false)`.
 > What happens with the projectile in each case? What if the player moves as the projectile flies?
+
 
 ### Automatic hiding
 

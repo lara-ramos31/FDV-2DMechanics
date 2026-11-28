@@ -90,7 +90,8 @@ public class PhysicsMovement : MonoBehaviour
     private void OnCollisionEnter2D(Collision2D collision)
     {
         if (!collision.gameObject.activeInHierarchy) { return; }
-        if (((1 << collision.gameObject.layer) & attachableMask.value) != 0) {
+        int bitmask_layer = 1 << collision.gameObject.layer;
+        if ((bitmask_layer & attachableMask.value) != 0) {
             transform.SetParent(collision.transform, true);
         }
     }
@@ -98,7 +99,8 @@ public class PhysicsMovement : MonoBehaviour
     private void OnCollisionExit2D(Collision2D collision)
     {
         if (!collision.gameObject.activeInHierarchy) { return; }
-        if (((1 << collision.gameObject.layer) & attachableMask.value) != 0) {
+        int bitmask_layer = 1 << collision.gameObject.layer;
+        if ((bitmask_layer & attachableMask.value) != 0) {
             transform.SetParent(null, true);
         }
     }

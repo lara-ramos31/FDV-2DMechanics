@@ -4,6 +4,8 @@ public class PlayerGameplay : MonoBehaviour
 {
     // Variables
     public const float maxHealth = 100;
+    [SerializeField] LayerMask collectableLayerMask;
+    [SerializeField] LayerMask harmfulLayerMask;
     private float health = maxHealth;
     private float score = 0;
 
@@ -36,26 +38,22 @@ public class PlayerGameplay : MonoBehaviour
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        switch(collision.gameObject.layer)
-        {
-            case 8: // harmful, don't forget!
-                ApplyDamage(10);
-                break;    
+        int bitmask_layer = 1 << collision.gameObject.layer;
+        if ((bitmask_layer & harmfulLayerMask) > 0) {
+            ApplyDamage(10);            
         }
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        switch(other.gameObject.layer)
-        {
-            case 10: // collectable
-                if (other.gameObject.CompareTag("Collectable.Key")) {
-                    onKeyCollected?.Invoke();
-                } else {
-                    AddScore(50);
-                }
-                Destroy(other.gameObject);
-                break;
+        int bitmask_layer = 1 << other.gameObject.layer;
+        if ((bitmask_layer & collectableLayerMask) > 0) {
+            if (other.gameObject.CompareTag("Collectable.Key")) {
+                onKeyCollected?.Invoke();
+            } else {
+                AddScore(50);
+            }
+            Destroy(other.gameObject);
         }
     }
 }

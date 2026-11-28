@@ -320,6 +320,25 @@ public class FallingPlatform : MonoBehaviour
 
 > The object collection will be performed implementing the collection logic in some of the collision events of the object. Sometimes it will update the UI, other times it will destroy the object, in others it will upgrade the player. In this task you must implement a mechanic in which the player collects objects that may reward them. In particular, it will increase their score, and after reaching a certain score the player's jump power will increase. The score must be shown continuously onscreen. The collected object will no longer be used.
 
+Recall the [events assignment](https://github.com/lara-ramos31/FDV-2DEvents). There, I had implemented the collection logic inside the [`PlayerGameplay`](Assets/Resources/Scripts/Player/PlayerGameplay.cs), where colliding with objects of the "Collectable" layer would cause them to add points to the player, update the UI, and destroy the collected object. Here, I just update the logic to use layer masks:
+
+```c#
+void OnTriggerEnter2D(Collider2D other)
+{
+    int bitmask_layer = 1 << other.gameObject.layer;
+    if ((bitmask_layer & collectableLayerMask) > 0) {
+        if (other.gameObject.CompareTag("Collectable.Key")) {
+            onKeyCollected?.Invoke();
+        } else {
+            AddScore(50);
+        }
+        Destroy(other.gameObject);
+    }
+}
+```
+
+![The scene with the updated collectable logic](Media/collectables.gif)
+
 ## Shooting Mechanic
 
 > Develop the shooting action incrementally as it is indicated:

@@ -204,6 +204,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e26b2b7f0223bc4f885ab2619bb3f38, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Task6_PlayerScore
+  collectableLayerMask:
+    serializedVersion: 2
+    m_Bits: 1024
+  harmfulLayerMask:
+    serializedVersion: 2
+    m_Bits: 768
 --- !u!114 &3423054495153192522
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -225,3 +231,7 @@ MonoBehaviour:
   jumpableMask:
     serializedVersion: 2
     m_Bits: 0
+  attachableMask:
+    serializedVersion: 2
+    m_Bits: 0
+  groundRaycastOffset: 0.666

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class PlayerGameplay : MonoBehaviour
 {
@@ -11,7 +12,8 @@ public class PlayerGameplay : MonoBehaviour
     [SerializeField] LayerMask harmfulLayerMask;
     private float health = maxHealth;
     private float score = 0;
-    [SerializeField] GameObject bullet;
+    public GameObject bulletPrefab;
+    public Vector3 shootOffset = new(1f, 0f, 0f);
 
     // Events
     public delegate void FloatChanged(float val);
@@ -25,17 +27,23 @@ public class PlayerGameplay : MonoBehaviour
         animator = GetComponent<Animator>();
         onHealthChange?.Invoke(health);
         onScoreChange?.Invoke(score);
-
-        bullet.SetActive(false);
     }
 
     void Update()
     {
-        if (Input.GetButtonDown("Fire1")) {
-            animator.ResetTrigger("ShootTrigger");
-            animator.SetTrigger("ShootTrigger");
-            bullet.SetActive(true);
+        if (Input.GetButtonDown("Fire1")) {   
+            Shoot();
         }
+    }
+
+    void Shoot()
+    {
+        animator.ResetTrigger("ShootTrigger");
+        animator.SetTrigger("ShootTrigger");
+        Instantiate(
+            bulletPrefab, 
+            transform.position + shootOffset,
+            bulletPrefab.transform.rotation);
     }
 
     public void ApplyDamage(float damage)

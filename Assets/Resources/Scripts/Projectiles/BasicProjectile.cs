@@ -1,23 +1,20 @@
-using System.Collections;
 using UnityEngine;
 
 [RequireComponent (typeof(Animator), typeof(Rigidbody2D))]
 public class BasicProjectile : MonoBehaviour
 {
     public float speed = 15.0f;
+    public float destroyTime = 3.0f;
     private Rigidbody2D rb;
-    private WaitForSeconds waitForSeconds = new(2f);
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         rb.linearVelocityX = speed;
-        StartCoroutine(TimedDestroy());
+        Destroy(gameObject, destroyTime);
     }
 
-    IEnumerator TimedDestroy()
-    {
-        yield return waitForSeconds;
+    void OnCollisionEnter2D(Collision2D collision) {
         Destroy(gameObject);
     }
 }

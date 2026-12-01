@@ -421,7 +421,48 @@ IEnumerator TimedDestroy()
 
 ### Prefab and instantiation
 
-> Convert the projectile into a prefab and remove it from the scene. From the player, instantiate it in a shooting point upon pressing the button, *without* making it the player's child. Destroy it automatically with `Destroy(gameObject, time)` upon colliding.
+> Convert the projectile into a prefab and remove it from the scene. From the player, instantiate it in a shooting point upon pressing the button, *without* making it the player's child. Destroy it automatically with `Destroy(gameObject, time)`  or upon colliding.
+
+This time, I removed the coroutine to use the timed destruction. It also gets destroyed upon colliding:
+
+```c#
+void Start()
+{
+    rb = GetComponent<Rigidbody2D>();
+    rb.linearVelocityX = speed;
+    Destroy(gameObject, destroyTime);
+}
+
+void OnCollisionEnter2D(Collision2D collision) {
+    Destroy(gameObject);
+}
+```
+
+Inside [`PlayerGameplay`](Assets/Resources/Scripts/Player/PlayerGameplay.cs), upon shooting we instantiate the new `Bullet` prefab to the right of the player:
+
+```c#
+public GameObject bulletPrefab;
+public Vector3 shootOffset = new(1f, 0f, 0f);
+
+void Update()
+{
+    if (Input.GetButtonDown("Fire1")) {   
+        Shoot();
+    }
+}
+
+void Shoot()
+{
+    animator.ResetTrigger("ShootTrigger");
+    animator.SetTrigger("ShootTrigger");
+    Instantiate(
+        bulletPrefab, 
+        transform.position + shootOffset,
+        bulletPrefab.transform.rotation);
+}
+```
+
+![The scene with the new prefab shooting](Media/shooting_prefab.gif)
 
 ### Event-based shooting
 

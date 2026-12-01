@@ -210,6 +210,8 @@ MonoBehaviour:
   harmfulLayerMask:
     serializedVersion: 2
     m_Bits: 768
+  bulletPrefab: {fileID: 2593710824649615056, guid: 44088672196ff3c80b186eefc33e20e9, type: 3}
+  shootOffset: {x: 0.5, y: 0, z: 0}
 --- !u!114 &3423054495153192522
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,15 +1,14 @@
 using UnityEngine;
 
-[RequireComponent (typeof(Animator))]
+[RequireComponent (typeof(Animator), typeof(Rigidbody2D))]
 public class BasicProjectile : MonoBehaviour
 {
-    // void Start()
-    // {
+    public float speed = 15.0f;
+    private Rigidbody2D rb;
 
-    // }
-
-    // void Update()
-    // {
-        
-    // }
+    void Start()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        rb.linearVelocityX = speed;
+    }
 }

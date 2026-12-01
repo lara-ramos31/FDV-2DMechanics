@@ -374,6 +374,26 @@ void Update()
 > What happens with the projectile in each case? What if the player moves as the projectile flies?
 
 
+In a [`BasicProjectile`](Assets/Resources/Scripts/Projectiles/BasicProjectile.cs) script I added the simple bullet advancing logic:
+
+```c#
+public class BasicProjectile : MonoBehaviour
+{
+    public float speed = 5.0f;
+    private Rigidbody2D rb;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        rb.linearVelocityX = speed;
+    }
+}
+```
+
+In case A, disabling the SpriteRenderer only hides the player onscreen, but its `gameObject` remains active and receiving updates. However, in case B disabling the player's `gameObject` stops it (and its children) from receiving updates, so the bullet also disappears:
+
+![The scene showing the behaviour in both cases](Media/shooting_hierarchy.gif)
+
 ### Automatic hiding
 
 > Make the projectile disable itself after some time (using a corutine) or upon finishing the animation (using an `Animation Event`). Synchronize the projectile shooting with the player's "`Shoot`" `Trigger`.

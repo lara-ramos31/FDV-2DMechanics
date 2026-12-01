@@ -2,12 +2,16 @@ using UnityEngine;
 
 public class PlayerGameplay : MonoBehaviour
 {
+    // Components
+    Animator animator;
+
     // Variables
     public const float maxHealth = 100;
     [SerializeField] LayerMask collectableLayerMask;
     [SerializeField] LayerMask harmfulLayerMask;
     private float health = maxHealth;
     private float score = 0;
+    [SerializeField] GameObject bullet;
 
     // Events
     public delegate void FloatChanged(float val);
@@ -18,8 +22,20 @@ public class PlayerGameplay : MonoBehaviour
 
     void Start()
     {
+        animator = GetComponent<Animator>();
         onHealthChange?.Invoke(health);
         onScoreChange?.Invoke(score);
+
+        bullet.SetActive(false);
+    }
+
+    void Update()
+    {
+        if (Input.GetButtonDown("Fire1")) {
+            animator.ResetTrigger("ShootTrigger");
+            animator.SetTrigger("ShootTrigger");
+            bullet.SetActive(true);
+        }
     }
 
     public void ApplyDamage(float damage)

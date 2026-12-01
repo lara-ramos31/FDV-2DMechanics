@@ -347,6 +347,25 @@ void OnTriggerEnter2D(Collider2D other)
 
 > Create a GameObject with a sprite for the projectile. Upon starting the game it must be deactivated (`SetActive(false)`). Add a UI button that activates it with `SetActive(true)`. Create a `Flight` animation for the projectile that is played when it is activated (the `Animator`'s default state). The player will have its own animations, at least with the `Idle -> Shoot` transition via a `Trigger`.
 
+For the projectile, I used some sprites from Kenney's [Pixel Shmup pack](https://kenney.nl/assets/pixel-shmup), and used them for the corresponding "Flight" animation. Then, I selected two sprites from the character sheet and set up the player's "Shoot" animation state, which reached when a new `ShootTrigger` is set:
+
+![A screenshot of the modified player animator](Media/shooting_step1_animator.png)
+
+This step's entire logic is handled in the [PlayerGameplay](Assets/Resources/Scripts/Player/PlayerGameplay.cs), which adds the animator's `ShootTrigger` set/reset. Also, instead of adding a temporary (useless) UI element, I simply add a simpler temporary variable to point to the Bullet in the scene:
+
+```c#
+void Update()
+{
+    if (Input.GetButtonDown("Fire1")) {
+        animator.ResetTrigger("ShootTrigger");
+        animator.SetTrigger("ShootTrigger");
+        bullet.SetActive(true);
+    }
+}
+```
+
+![The scene with the first step](Media/shooting_step1.gif)
+
 ### Hierarchy
 
 > Set the projectile as the player's child and check that it moves with them. Make the projectile advance upon activating. Compare:

@@ -398,6 +398,27 @@ In case A, disabling the SpriteRenderer only hides the player onscreen, but its 
 
 > Make the projectile disable itself after some time (using a corutine) or upon finishing the animation (using an `Animation Event`). Synchronize the projectile shooting with the player's "`Shoot`" `Trigger`.
 
+For this, I opted to go for the coroutine option, since I'd like a part of the animation to loop while the bullet flies:
+
+```c#
+private WaitForSeconds waitForSeconds = new(2f);
+
+void Start()
+{
+    rb = GetComponent<Rigidbody2D>();
+    rb.linearVelocityX = speed;
+    StartCoroutine(TimedDestroy());
+}
+
+IEnumerator TimedDestroy()
+{
+    yield return waitForSeconds;
+    Destroy(gameObject);
+}
+```
+
+![The scene with the timed projectile destruction](Media/shooting_timeddestruction.gif)
+
 ### Prefab and instantiation
 
 > Convert the projectile into a prefab and remove it from the scene. From the player, instantiate it in a shooting point upon pressing the button, *without* making it the player's child. Destroy it automatically with `Destroy(gameObject, time)` upon colliding.

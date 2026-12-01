@@ -467,3 +467,76 @@ void Shoot()
 ### Event-based shooting
 
 > Substitute the UI button for whenever a "Shoot" key or button is pressed. Besides, when the player collides with a certain object, an event must be triggered. A player's `Launcher` component will be subscribed to that event and, upon receiving it, will instantiate the projectile.
+
+This change requires moving the shooting logic to a [new `Launcher` script](Assets/Resources/Scripts/Player/Launcher.cs):
+
+```c#
+using UnityEngine;
+
+[RequireComponent(typeof(Animator), typeof(PlayerGameplay))]
+public class Launcher : MonoBehaviour
+{
+    // Components
+    Animator animator;
+    private PlayerGameplay player;
+    public GameObject bulletPrefab;
+    public Vector3 shootOffset = new(1f, 0f, 0f);
+
+    void Start()
+    {
+        animator = GetComponent<Animator>();
+        player = GetComponent<PlayerGameplay>();
+        player.onShoot += Shoot;
+    }
+    
+    void Shoot()
+    {
+        animator.ResetTrigger("ShootTrigger");
+        animator.SetTrigger("ShootTrigger");
+        Instantiate(
+            bulletPrefab, 
+            transform.position + shootOffset,
+            bulletPrefab.transform.rotation);
+    }
+}
+```
+
+As we can see, it stores a reference to the [`PlayerGameplay`](Assets/Resources/Scripts/Player/PlayerGameplay.cs) script, which is in charge of handling gameplay-related events. As such, a few changes were necessary:
+
+```c#
+public delegate void Trigger();
+public Trigger onShoot;
+
+// ...
+
+void Update()
+{
+    if (Input.GetButtonDown("Fire1")) {   
+        onShoot?.Invoke();
+    }
+}
+
+// ...
+
+void OnTriggerEnter2D(Collider2D other)
+{
+    int bitmask_layer = 1 << other.gameObject.layer;
+    if ((bitmask_layer & collectableLayerMask) > 0) {
+        if (other.gameObject.CompareTag("Collectable.Key")) {
+            onKeyCollected?.Invoke();
+        } else {
+            AddScore(50);
+        }
+        Destroy(other.gameObject);
+    }
+    if ((bitmask_layer & triggerLayerMask) != 0) {
+        if (other.gameObject.CompareTag("Trigger.Shoot")) {
+            onShoot?.Invoke();
+        }
+    }
+}
+```
+
+A new delegate was needed. It is the event that is fired when the player shoots, and it is what `Launcher` listens to. We only shoot when the shooting button is fired, or when we collide with an object inside the `GameplayTrigger` layer that also has the `Trigger.Shoot` tag. A red-ish object in the scene has both to showcase this behaviour:
+
+![The scene with the final shooting mechanic](Media/shooting_events.gif)

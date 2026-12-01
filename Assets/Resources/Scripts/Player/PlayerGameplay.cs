@@ -1,19 +1,15 @@
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class PlayerGameplay : MonoBehaviour
 {
-    // Components
-    Animator animator;
 
     // Variables
     public const float maxHealth = 100;
     [SerializeField] LayerMask collectableLayerMask;
     [SerializeField] LayerMask harmfulLayerMask;
+    LayerMask triggerLayerMask;
     private float health = maxHealth;
     private float score = 0;
-    public GameObject bulletPrefab;
-    public Vector3 shootOffset = new(1f, 0f, 0f);
 
     // Events
     public delegate void FloatChanged(float val);
@@ -21,10 +17,12 @@ public class PlayerGameplay : MonoBehaviour
     public FloatChanged onScoreChange; // val is new score
     public delegate void CollectedItem();
     public CollectedItem onKeyCollected;
+    public delegate void Trigger();
+    public Trigger onShoot;
 
     void Start()
     {
-        animator = GetComponent<Animator>();
+        triggerLayerMask = (1 << LayerMask.NameToLayer("GameplayTrigger"));
         onHealthChange?.Invoke(health);
         onScoreChange?.Invoke(score);
     }
@@ -32,18 +30,8 @@ public class PlayerGameplay : MonoBehaviour
     void Update()
     {
         if (Input.GetButtonDown("Fire1")) {   
-            Shoot();
+            onShoot?.Invoke();
         }
-    }
-
-    void Shoot()
-    {
-        animator.ResetTrigger("ShootTrigger");
-        animator.SetTrigger("ShootTrigger");
-        Instantiate(
-            bulletPrefab, 
-            transform.position + shootOffset,
-            bulletPrefab.transform.rotation);
     }
 
     public void ApplyDamage(float damage)
@@ -78,6 +66,11 @@ public class PlayerGameplay : MonoBehaviour
                 AddScore(50);
             }
             Destroy(other.gameObject);
+        }
+        if ((bitmask_layer & triggerLayerMask) != 0) {
+            if (other.gameObject.CompareTag("Trigger.Shoot")) {
+                onShoot?.Invoke();
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ TagManager:
   serializedVersion: 3
   tags:
   - Collectable.Key
+  - Trigger.Shoot
   layers:
   - Default
   - TransparentFX

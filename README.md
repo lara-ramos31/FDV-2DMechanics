@@ -139,7 +139,7 @@ The layers that trigger this behaviour are set in the inspector:
 
 The jump is now an actual jump:
 
-![The scene with the new jumping logic](Media/jump_step2.gif)
+![The scene with the new jumping logic](Media/jumping_step2.gif)
 
 ### Step 3
 
@@ -176,7 +176,7 @@ void FixedUpdate()
 
 Note that I opted to use a BoxCast because a normal RayCast can't allow the player to jump when it is on the edge of the ground.
 
-![The scene with the jump using boxcasts](Media/jump_step3.gif)
+![The scene with the jump using boxcasts](Media/jumping_step3.gif)
 
 ## Platforming-related Mechanics
 
